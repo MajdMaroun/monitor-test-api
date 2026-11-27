@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pulseops-test-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthy
+    envVars:
+      - key: ADMIN_TOKEN
+        generateValue: true

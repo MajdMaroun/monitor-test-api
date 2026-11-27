@@ -1,0 +1,16 @@
+{
+  "name": "monitor-test-api",
+  "version": "1.0.0",
+  "description": "Controlled test API for the PulseOps end-to-end acceptance test (healthy, slow, flaky endpoints)",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
