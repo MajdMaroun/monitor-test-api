@@ -13,7 +13,7 @@ A tiny service used by the PulseOps end-to-end acceptance test (PRD §6). It has
 
 ## Switching the failing endpoint
 
-The switch is held in memory, so it takes effect immediately and needs no redeploy. It resets to **working** if the service restarts.
+The switch is held in memory, so it takes effect immediately and needs no redeploy. It resets to **working** if the service restarts or is redeployed.
 
 Replace `<URL>` with the public URL and `<TOKEN>` with the `ADMIN_TOKEN` value.
 
@@ -44,7 +44,7 @@ Invoke-RestMethod -Method Post -Headers @{Authorization="Bearer <TOKEN>"} -Uri <
 ## Run locally
 
 ```
-npm install
+npm ci
 ADMIN_TOKEN=secret npm start        # PowerShell: $env:ADMIN_TOKEN="secret"; npm start
 ```
 
@@ -63,10 +63,10 @@ Runs on port 3000 (or `PORT`). PulseOps will not accept `localhost` URLs, so loc
 
 1. Push this folder to its own GitHub repo.
 2. In Render: **New > Blueprint**, pick the repo. `render.yaml` creates the service and generates `ADMIN_TOKEN`.
-3. After the deploy, open the service's **Environment** tab and copy `ADMIN_TOKEN`.
+3. After the deploy, open the service's **Environment** tab and copy `ADMIN_TOKEN`. Share it privately, never in the repo or a ticket.
 4. Check `https://<your-service>.onrender.com/healthy` returns `{"status":"ok"}`.
 
-(No Blueprint? Create a Web Service manually: build command `npm install`, start command `npm start`, and add `ADMIN_TOKEN` yourself.)
+(No Blueprint? Create a Web Service manually: build command `npm ci`, start command `npm start`, and add `ADMIN_TOKEN` yourself.)
 
 ## Using it in PulseOps
 
@@ -79,5 +79,6 @@ Add these three URLs as monitors, using **https**:
 Notes:
 
 - The PulseOps URL policy accepts public http/https hosts. It rejects `localhost`, private and internal addresses.
-- Keep the monitor timeout above the slow delay. The default monitor timeout is 10 s and the default slow delay is 3 s. With `?delay=` above the timeout, `/slow` is recorded as a `timeout`.
-- The Render free plan sleeps after about 15 minutes idle, and the first request after that can take around a minute. Open `/healthy` in a browser a minute before the test so the first checks don't time out.
+- **Slow vs timeout:** the default monitor timeout is 10 s and the default slow delay is 3 s, so `/slow` is recorded as up with a visibly higher response time. If `?delay` is set above the monitor's `timeout_ms`, `/slow` is recorded as a `timeout` instead.
+- **Restarts reset the switch:** a restart or redeploy sets `/flaky` back to working. Check `/flaky/state` right before PRD step 4, so a silent reset doesn't confuse the "exactly one incident" result.
+- **Sleeping:** the Render free plan sleeps after about 15 minutes idle, and the first request after that can take around a minute. Open `/healthy` in a browser a minute before the test. Regular PulseOps checks keep it awake during the test itself.
